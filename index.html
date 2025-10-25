@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dieta Fitness App</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+    --bg:#121212;
+    --card:#1e1e1e;
+    --primary:#00ff99;
+    --secondary:#ff6600;
+    --accent:#0072ff;
+    --warning:#ffb347;
+    --text:#f2f2f2;
+}
+
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background-color:var(--bg);
+    color:var(--text);
+}
+
+header{
+    text-align:center;
+    padding:25px 10px;
+    background:linear-gradient(135deg,var(--accent),var(--primary));
+    color:white;
+    box-shadow:0 3px 15px rgba(0,0,0,0.5);
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+}
+
+h1{margin:0;font-size:1.8em;}
+.motivacao{text-align:center;margin:15px 10px;font-size:1.2em;font-weight:bold;color:var(--warning);}
+
+section{
+    margin:15px auto;
+    max-width:900px;
+    background-color:var(--card);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,255,150,0.2);
+    transition:0.3s;
+}
+
+h2{
+    color:var(--primary);
+    font-size:1.3em;
+    border-bottom:2px solid var(--primary);
+    padding-bottom:5px;
+    margin-bottom:10px;
+}
+
+ul{list-style:none;padding-left:0;font-size:0.95em;}
+li{margin:5px 0;}
+input,textarea{padding:10px;margin-top:5px;width:100%;border-radius:6px;border:none;background-color:#2b2b2b;color:var(--primary);font-size:1em;}
+button{
+    padding:10px;
+    margin-top:10px;
+    width:100%;
+    border-radius:6px;
+    border:none;
+    background-color:var(--secondary);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover{background-color:var(--primary);}
+canvas{background:#202020;border-radius:10px;margin-top:15px;width:100%;height:auto;}
+.reminder-row{display:flex;gap:10px;margin-bottom:10px;}
+.reminder-row input{flex:1;}
+
+/* Contador de água tipo copo */
+#copo{
+    width:80px;
+    height:150px;
+    border:3px solid var(--primary);
+    border-radius:10px 10px 0 0;
+    margin:10px auto;
+    position:relative;
+    overflow:hidden;
+}
+#agua{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:0%;
+    background:linear-gradient(to top,var(--primary),#00ffaa);
+    transition:height 1s ease;
+}
+
+/* Responsivo */
+@media(max-width:600px){
+    h1{font-size:1.5em;}
+    h2{font-size:1.2em;}
+    section{margin:10px;padding:15px;}
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>🔥 Dieta Fitness App 🔥</h1>
+</header>
+
+<div class="motivacao" id="motivacao"></div>
+
+<section>
+    <h2>☀️ Café da Manhã</h2>
+    <ul>
+        <li>500ml de água em jejum</li>
+        <li>2 ovos cozidos ou mexidos</li>
+        <li>4 colheres (sopa) de cuscuz</li>
+        <li>1 pedaço de queijo coalho/minas</li>
+        <li>Café sem açúcar</li>
+        <li>1 fatia de mamão</li>
+    </ul>
+</section>
+
+<section>
+    <h2>🍛 Almoço</h2>
+    <ul>
+        <li>Frango desfiado ou grelhado (100–150g)</li>
+        <li>2 ovos cozidos</li>
+        <li>3 colheres de arroz integral ou 1 concha de feijão</li>
+        <li>Salada + 1 colher de azeite</li>
+        <li>Água antes da refeição</li>
+    </ul>
+</section>
+
+<section>
+    <h2>🍎 Lanche da Tarde</h2>
+    <ul>
+        <li>1 fruta OU pão francês sem miolo com ovo OU iogurte natural com aveia</li>
+        <li>Evitar sucos</li>
+    </ul>
+</section>
+
+<section>
+    <h2>🌙 Jantar</h2>
+    <ul>
+        <li>3–4 ovos cozidos ou mexidos</li>
+        <li>1 batata cozida ou assada</li>
+        <li>Legumes à vontade</li>
+    </ul>
+</section>
+
+<section>
+    <h2>⚖️ Controle de Peso</h2>
+    <input type="number" id="pesoInput" placeholder="Digite seu peso (kg)">
+    <button onclick="registrarPeso()">Registrar Peso</button>
+    <canvas id="graficoPeso" width="800" height="300"></canvas>
+</section>
+
+<section>
+    <h2>💧 Contador de Água</h2>
+    <div id="copo"><div id="agua"></div></div>
+    <p id="aguaText">Copos bebidos: 0 / 8</p>
+    <button onclick="beberAgua()">Bebi um copo</button>
+    <button onclick="resetAgua()">Resetar Dia</button>
+</section>
+
+<section>
+    <h2>📝 Anotações / Lembretes</h2>
+    <textarea id="anotacoes" rows="4" placeholder="Digite lembretes ou horários..."></textarea>
+    <button onclick="salvarAnotacoes()">Salvar Lembretes</button>
+</section>
+
+<section>
+    <h2>⏰ Lembretes de Horário</h2>
+    <div id="reminders"></div>
+    <button onclick="adicionarReminder()">Adicionar Horário</button>
+</section>
+
+<footer>
+    <p>💪 Continue firme! Cada dia é um passo mais perto do objetivo.</p>
+</footer>
+
+<script>
+// Motivação
+const motivacoes = [
+    "🔥 Foco total! O corpo alcança o que a mente acredita.",
+    "💧 Beba água e mantenha o ritmo!",
+    "🏃 Um passo por vez — progresso constante.",
+    "💪 A disciplina supera a motivação!",
+    "🌟 Você está mais perto do objetivo do que imagina!"
+];
+document.getElementById("motivacao").innerText = motivacoes[Math.floor(Math.random()*motivacoes.length)];
+
+// --- Peso ---
+let pesos = JSON.parse(localStorage.getItem("pesos"))||[];
+const canvas=document.getElementById("graficoPeso");
+const ctx=canvas.getContext("2d");
+function desenharGrafico(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(!pesos.length) return;
+    ctx.beginPath();
+    ctx.strokeStyle="#00ff99";
+    ctx.lineWidth=2;
+    let maxPeso=Math.max(...pesos)+2;
+    let minPeso=Math.min(...pesos)-2;
+    for(let i=0;i<pesos.length;i++){
+        const x=50+i*(canvas.width-100)/(pesos.length-1||1);
+        const y=250-((pesos[i]-minPeso)/(maxPeso-minPeso))*200;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        ctx.fillStyle="#ff6600";
+        ctx.fillText(pesos[i]+"kg", x-12, y-10);
+        ctx.beginPath();
+        ctx.arc(x,y,4,0,Math.PI*2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+    }
+    ctx.stroke();
+}
+function registrarPeso(){
+    const peso=document.getElementById("pesoInput").value;
+    if(peso){
+        pesos.push(Number(peso));
+        localStorage.setItem("pesos",JSON.stringify(pesos));
+        desenharGrafico();
+        document.getElementById("pesoInput").value="";
+    }
+}
+desenharGrafico();
+
+// --- Água ---
+let agua=JSON.parse(localStorage.getItem("agua"))||0;
+function atualizarAgua(){
+    document.getElementById("aguaText").innerText=`Copos bebidos: ${agua} / 8`;
+    document.getElementById("agua").style.height=(agua/8*100)+"%";
+}
+function beberAgua(){ if(agua<8) agua++; localStorage.setItem("agua",agua); atualizarAgua();}
+function resetAgua(){ agua=0; localStorage.setItem("agua",agua); atualizarAgua();}
+atualizarAgua();
+
+// --- Anotações ---
+let anotacoes=localStorage.getItem("anotacoes")||"";
+document.getElementById("anotacoes").value=anotacoes;
+function salvarAnotacoes(){ anotacoes=document.getElementById("anotacoes").value; localStorage.setItem("anotacoes",anotacoes); alert("Lembretes salvos!"); }
+
+// --- Lembretes ---
+let reminders=JSON.parse(localStorage.getItem("reminders"))||[];
+function adicionarReminder(){
+    reminders.push({hora:"08:00", msg:"Beba água!"});
+    localStorage.setItem("reminders",JSON.stringify(reminders));
+    renderReminders();
+    agendarTodosReminders();
+}
+function renderReminders(){
+    const container=document.getElementById("reminders");
+    container.innerHTML="";
+    reminders.forEach((r,i)=>{
+        const div=document.createElement("div");
+        div.className="reminder-row";
+        div.innerHTML=`<input type="time" value="${r.hora}" onchange="editarReminder(${i}, this.value)">
+                       <input type="text" value="${r.msg}" onchange="editarMsg(${i}, this.value)">
+                       <button onclick="removerReminder(${i})">❌</button>`;
+        container.appendChild(div);
+    });
+}
+function editarReminder(i,hora){ reminders[i].hora=hora; localStorage.setItem("reminders",JSON.stringify(reminders)); agendarTodosReminders(); }
+function editarMsg(i,msg){ reminders[i].msg=msg; localStorage.setItem("reminders",JSON.stringify(reminders)); }
+function removerReminder(i){ reminders.splice(i,1); localStorage.setItem("reminders",JSON.stringify(reminders)); renderReminders(); }
+
+// Notificações
+if("Notification" in window){ Notification.requestPermission(); }
+function notificar(titulo,msg){ if(Notification.permission==="granted") new Notification(titulo,{body:msg,icon:"icon.png"}); }
+
+function agendarReminder(r){
+    const [h,m]=r.hora.split(":");
+    const agora=new Date();
+    const horario=new Date();
+    horario.setHours(h,m,0,0);
+    let delay=horario.getTime()-agora.getTime();
+    if(delay<0) delay+=24*60*60*1000;
+    setTimeout(()=>{
+        notificar("⏰ Lembrete",r.msg);
+        agendarReminder(r);
+    },delay);
+}
+function agendarTodosReminders(){ reminders.forEach(r=>agendarReminder(r)); }
+renderReminders();
+agendarTodosReminders();
+</script>
+</body>
+</html>
